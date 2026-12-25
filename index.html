@@ -1095,12 +1095,11 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       const index = slots.indexOf(slot);
       const caption = captions[index];
       const panel = meaningPanels[index];
-      const name = document.createElement("button");
-      name.type = "button";
+      const name = document.createElement("span");
       name.className = "caption-name";
       name.textContent = majorLabels.get(card.name) || card.name;
-      name.setAttribute("aria-controls", panel.id);
-      name.setAttribute("aria-expanded", "false");
+      slot.setAttribute("aria-controls", panel.id);
+slot.setAttribute("aria-expanded", "false");
       panel.classList.remove("is-open");
       panel.setAttribute("aria-hidden", "true");
       const meaning = cardMeanings.get(card.name)[card.reversed ? 1 : 0];
@@ -1111,12 +1110,12 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         word.textContent = keyword;
         return word;
       }));
-      name.addEventListener("click", () => {
+      slot.onclick = () => {
         const open = !panel.classList.contains("is-open");
         panel.classList.toggle("is-open", open);
         name.setAttribute("aria-expanded", String(open));
         panel.setAttribute("aria-hidden", String(!open));
-      });
+      };
       const position = document.createElement("em");
       position.className = "caption-position";
       position.textContent = card.reversed ? "перевёрнутая" : "прямая";
@@ -1297,9 +1296,12 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       selected = [];
       shuffledDeck = TEST_ORDERED_DECK ? deck.slice() : shuffle(deck);
       slots.forEach(slot => {
-        slot.classList.remove("has-art");
-        slot.replaceChildren();
-      });
+  slot.classList.remove("has-art");
+  slot.replaceChildren();
+  slot.onclick = null;
+  slot.removeAttribute("aria-controls");
+  slot.removeAttribute("aria-expanded");
+});
       captions.forEach(caption => caption.replaceChildren());
       meaningPanels.forEach(panel => {
         panel.classList.remove("is-open");
