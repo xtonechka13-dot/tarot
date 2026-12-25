@@ -1169,6 +1169,11 @@ slot.setAttribute("aria-expanded", "false");
       const width = source.offsetWidth;
       const height = source.offsetHeight;
       const angle = Number(source.dataset.angle || 0);
+document.getElementById("spread-title").textContent =
+    "Reduce: " +
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches +
+    " | Animate: " + typeof source.animate +
+    " | Размер: " + width + " × " + height;
      
 if (window.matchMedia("(prefers-reduced-motion: reduce)").matches ||
           typeof source.animate !== "function" || !width || !height) {
