@@ -379,18 +379,18 @@
     .placeholder { font-size: 26px; font-weight: 700; }
     @media (hover: hover) { .card:hover .placeholder { font-size: 27.3px; } }
     .draw-count { font-size: 17px; font-weight: 400; }
-    #draw-button {
-      font-size: 20px;
+#draw-button {
+      font-size: 24px;
       font-weight: 700;
       letter-spacing: .045em;
       color: #f3ded1;
       background: #603b47;
-      border: 1px solid #39252a;
+      border: 1px solid #b3945c;
       border-radius: 14px;
-      box-shadow: inset 0 0 0 3px #603b47, inset 0 0 0 4px #caa39b;
-      padding: 10px 24px;
+     box-shadow: inset 0 0 0 3px #603b47, inset 0 0 0 4px #d4b578;
+      padding: 12px 28.8px;
       margin: 5px auto 3px;
-      min-height: 46px;
+      min-height: 55.2px;
       transition: background .2s ease;
     }
     #draw-button:hover { background: #452b35; }
@@ -403,7 +403,7 @@
       .spread { gap: 8px; }
       .card-caption { min-height: 2.79em; }
       .draw-count { font-size: 16px; }
-      #draw-button { font-size: 19px; }
+      #draw-button { font-size: 22.8px; }
       .deck-symbol { gap: 4px; }
     }
 
@@ -572,6 +572,28 @@
       white-space: nowrap;
     }
 
+.spread-switch button {
+  background: #603b47;
+  color: #f3ded1;
+  border: 1px solid #39252a;
+  border-radius: 10px;
+  font-family: inherit;
+  font-size: 18px;
+padding: 9.6px 21.6px;
+  transition: all 0.2s ease;
+}
+
+.spread-switch button:hover {
+  background: #452b35;
+}
+
+.spread-switch button.active {
+  background: #452b35;
+  box-shadow: inset 0 0 0 1px #caa39b;
+}
+.spread.single-card .spread-slot:not(:nth-child(2)) {
+  visibility: hidden;
+}
   </style>
 <!-- Embedded font license:
 Copyright 2015 the Cormorant Project Authors (github.com/CatharsisFonts/Cormorant)
@@ -684,7 +706,12 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   <!-- HTML: содержимое страницы -->
   <main>
     <h1>Таро</h1>
-    <p>Расклад из трёх карт</p>
+    <div class="spread-switch">
+  <button id="mode-one" type="button">Одна карта</button>
+  <button id="mode-three" type="button">Триплет</button>
+</div>
+
+<p id="spread-title">Расклад из трёх карт</p>
     <section class="spread" id="spread" aria-label="Карты расклада" aria-live="polite">
       <div class="spread-slot">
         <article class="card"></article>
@@ -954,6 +981,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     const meaningPanels = [...spread.querySelectorAll(".card-meaning")];
     let shuffledDeck = [];
     let selected = [];
+let spreadSize = 3;
     let moving = false;
     let autoDrawing = false;
     let activeFlight = null;
@@ -1057,7 +1085,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         const buried = inPile && !isTop;
         back.classList.toggle("pile-card", inPile);
         back.classList.toggle("pile-top", isTop);
-        back.disabled = autoDrawing || moving || selected.length >= 3 || !shuffledDeck[index] || buried;
+        back.disabled = autoDrawing || moving || selected.length >= spreadSize || !shuffledDeck[index] || buried;
         back.tabIndex = buried || !shuffledDeck[index] ? -1 : 0;
         back.setAttribute("aria-hidden", String(buried || !shuffledDeck[index]));
         back.setAttribute("aria-label", isTop
@@ -1065,8 +1093,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
           : "Выбрать карту " + (index + 1));
       });
       pileLabel.textContent = "Колода · " + pileRemaining;
-      count.textContent = "Выбрано: " + selected.length + " из 3";
-      button.title = (selected.length || autoDrawing) ? "Очистить расклад" : "Выбрать три случайные карты";
+      count.textContent = "Выбрано: " + selected.length + " из " + spreadSize;
+      button.title = (selected.length || autoDrawing) ? "Очистить расклад" : "Выбрать случайные карты";
       button.setAttribute("aria-label", "Новый расклад: " + button.title);
     }
 
@@ -1241,11 +1269,11 @@ slot.setAttribute("aria-expanded", "false");
     }
 
     async function selectCard(index, automatic = false) {
-      if ((autoDrawing && !automatic) || moving || selected.length >= 3 || !shuffledDeck[index]) return;
+      if ((autoDrawing && !automatic) || moving || selected.length >= spreadSize || !shuffledDeck[index]) return;
       if (!automatic && index >= fanCount && index !== topPileIndex()) return;
       const source = deckButtons[index];
       const visualSource = index >= fanCount ? deckButtons[topPileIndex()] : source;
-      const target = slots[selected.length];
+      const target = slots[spreadSize === 1 ? 1 : selected.length];
       const card = { name: shuffledDeck[index], reversed: Math.random() < 0.5 };
       moving = true;
       selected.push(card);
@@ -1267,7 +1295,7 @@ slot.setAttribute("aria-expanded", "false");
         return;
       }
       const currentRound = round;
-      const choices = shuffle(deck.map((_, index) => index)).slice(0, 3);
+      const choices = shuffle(deck.map((_, index) => index)).slice(0, spreadSize);
       autoDrawing = true;
       updateAvailability();
       try {
@@ -1312,6 +1340,33 @@ slot.setAttribute("aria-expanded", "false");
       });
       updateAvailability();
     }
+
+function setSpreadSize(size) {
+  spreadSize = size;
+
+  spread.classList.toggle("single-card", size === 1);
+
+  document.getElementById("spread-title").textContent =
+    size === 1
+      ? "Расклад на одну карту"
+      : "Расклад из трёх карт";
+
+  document.getElementById("mode-one")
+    .classList.toggle("active", size === 1);
+
+  document.getElementById("mode-three")
+    .classList.toggle("active", size === 3);
+
+  resetSpread();
+}
+
+document.getElementById("mode-one")
+  .addEventListener("click", () => setSpreadSize(1));
+
+document.getElementById("mode-three")
+  .addEventListener("click", () => setSpreadSize(3));
+
+document.getElementById("mode-three").classList.add("active");
 
     button.addEventListener("click", toggleSpread);
     resetSpread();
