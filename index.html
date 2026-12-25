@@ -1169,7 +1169,14 @@ slot.setAttribute("aria-expanded", "false");
       const width = source.offsetWidth;
       const height = source.offsetHeight;
       const angle = Number(source.dataset.angle || 0);
-      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches ||
+alert(
+    "Отключение анимации: " +
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches +
+    "\nПоддержка анимации: " + typeof source.animate +
+    "\nШирина: " + width +
+    "\nВысота: " + height
+);      
+if (window.matchMedia("(prefers-reduced-motion: reduce)").matches ||
           typeof source.animate !== "function" || !width || !height) {
         completeSelection(target, card, currentRound);
         return;
