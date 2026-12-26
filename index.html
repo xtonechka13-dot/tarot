@@ -594,6 +594,41 @@ padding: 9.6px 21.6px;
 .spread.single-card .spread-slot:not(:nth-child(2)) {
   visibility: hidden;
 }
+#reverse-toggle {
+  background: #603b47;
+  color: #f3ded1;
+  border: 1px solid #b3945c;
+  border-radius: 10px;
+  font-family: inherit;
+  font-size: clamp(11px, 1.8vw, 16px);
+  padding: 6px 4px;
+  line-height: 1.2;
+  cursor: pointer;
+  box-shadow: inset 0 0 0 2px #603b47,
+              inset 0 0 0 3px #d4b578;
+  transition: background 0.2s ease;
+}
+
+#reverse-toggle span {
+  display: block;
+}
+
+#reverse-icon {
+  color: #d4b578;
+}
+
+#reverse-status {
+  font-size: 0.85em;
+  font-style: italic;
+}
+
+#reverse-toggle:hover {
+  background: #452b35;
+}
+
+#reverse-toggle[aria-pressed="false"] {
+  background: #795b63;
+}
   </style>
 <!-- Embedded font license:
 Copyright 2015 the Cormorant Project Authors (github.com/CatharsisFonts/Cormorant)
@@ -743,11 +778,16 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         <div class="cloth-strip cloth-band band-bottom"><span>☾</span><span>·</span><span>✧</span><span>·</span><span>☽</span><span>·</span><span>✦</span><span>·</span><span>☾</span><span>·</span><span>✧</span><span>·</span><span>☽</span><span>·</span><span>✦</span><span>·</span><span>☾</span></div>
       </div>
     </section>
-    <p>78 карт • прямые и перевёрнутые</p>
+    <p>• 78 карт •</p>
     <p class="draw-count" id="draw-count" aria-live="polite">Выбрано: 0 из 3</p>
     <button id="draw-button" type="button">Новый расклад</button>
     <div class="deck-symbol" id="deck-symbol" role="group" aria-label="Колода из 78 карт рубашкой вверх"></div>
-  </main>
+<button id="reverse-toggle" type="button" aria-pressed="true">
+    <span id="reverse-icon">◆</span>
+    <span>Перевёрнутые</span>
+    <span id="reverse-status">Включены</span>
+</button>  
+</main>
 
   <script>
     // JAVASCRIPT: названия карт и правила работы программы.
@@ -982,10 +1022,11 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     let shuffledDeck = [];
     let selected = [];
 let spreadSize = 3;
-    let moving = false;
-    let autoDrawing = false;
-    let activeFlight = null;
-    let round = 0;
+let allowReversed = true;
+let moving = false;
+let autoDrawing = false;
+let activeFlight = null;
+let round = 0;
 
     // Каждой позиции в сетке соответствует кнопка.
     const deckButtons = deck.map((card, index) => {
@@ -1069,6 +1110,15 @@ let spreadSize = 3;
               pileTop + cardWidth / 2 + pileDepth * t,
               -90, deckButtons.length - j);
       }
+const reverseToggle = document.getElementById("reverse-toggle");
+deckSymbol.append(reverseToggle);
+reverseToggle.style.position = "absolute";
+reverseToggle.style.left = pileLeft + "px";
+reverseToggle.style.top = (pileTop - 12) + "px";
+reverseToggle.style.width = pileWidth + "px";
+reverseToggle.style.transform = "translateY(-100%)";
+reverseToggle.style.margin = "0";
+reverseToggle.style.zIndex = "300";
       pileLabel.style.left = pileLeft + "px";
       pileLabel.style.top = (pileTop + cardWidth + pileDepth + 7) + "px";
       pileLabel.style.width = pileWidth + "px";
@@ -1275,7 +1325,7 @@ if (window.matchMedia("(prefers-reduced-motion: reduce)").matches ||
       const source = deckButtons[index];
       const visualSource = index >= fanCount ? deckButtons[topPileIndex()] : source;
       const target = slots[spreadSize === 1 ? 1 : selected.length];
-      const card = { name: shuffledDeck[index], reversed: Math.random() < 0.5 };
+      const card = { name: shuffledDeck[index], reversed: allowReversed && Math.random() < 0.5 };
       moving = true;
       selected.push(card);
       shuffledDeck[index] = null;
@@ -1341,7 +1391,13 @@ if (window.matchMedia("(prefers-reduced-motion: reduce)").matches ||
       });
       updateAvailability();
     }
+document.getElementById("reverse-toggle").addEventListener("click", () => {
+    allowReversed = !allowReversed;
 
+    document.getElementById("reverse-toggle").setAttribute("aria-pressed", String(allowReversed));
+    document.getElementById("reverse-icon").textContent = allowReversed ? "◆" : "◇";
+    document.getElementById("reverse-status").textContent = allowReversed ? "Включены" : "Выключены";
+});
 function setSpreadSize(size) {
   spreadSize = size;
 
